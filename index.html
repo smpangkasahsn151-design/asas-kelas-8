@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASAS Kelas 8 - SMP Angkasa Husein</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            /* Desain Background Baru: Deep Navy dengan aksen pola emas halus */
+            background-color: #020617; 
+            color: #f8fafc; 
+            font-family: sans-serif; 
+            overflow: hidden; 
+            user-select: none;
+            background-image: radial-gradient(#fbbf24 0.5px, transparent 0.5px);
+            background-size: 24px 24px;
+        }
+        .exam-hidden { display: none !important; }
+        iframe { background-color: white; border: none; }
+        /* Garis pemisah menggunakan gradasi Emas (Gold) */
+        .gold-line { height: 4px; background: linear-gradient(to right, #b45309, #fbbf24, #b45309); width: 100%; border-radius: 2px; }
+        
+        #warning-overlay { 
+            display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.99); 
+            z-index: 9999; flex-direction: column; align-items: center; justify-content: center; 
+            text-align: center; padding: 20px; border: 8px solid #fbbf24;
+        }
+        /* Efek kartu login yang lebih modern */
+        .premium-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-top: 10px solid #fbbf24;
+            box-shadow: 0 0 50px rgba(251, 191, 36, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center">
+
+    <div id="warning-overlay">
+        <h2 class="text-6xl font-black text-yellow-500 mb-2 italic uppercase tracking-tighter">OFF-COURSE!</h2>
+        <p class="text-xl text-slate-300 mb-8 font-bold">Tetap di halaman ujian atau sistem akan mencatat pelanggaran.</p>
+        <button onclick="closeWarning()" class="bg-yellow-500 text-black px-12 py-6 rounded-2xl font-black hover:bg-yellow-400 uppercase shadow-2xl transition-all">
+            KEMBALI KE POSISI
+        </button>
+    </div>
+
+    <div id="login-card" class="premium-card p-8 rounded-[2.5rem] w-full max-w-md relative overflow-hidden">
+        
+        <div class="text-center mb-4">
+            <h2 class="text-3xl font-black tracking-tighter leading-none">
+                <span class="text-[#f97316]">SMP ANGKASA</span> <br>
+                <span class="text-[#0f172a]">HUSEIN</span>
+            </h2>
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] mt-2">Jl. Pajajaran No. 151 Bandung</p>
+        </div>
+
+        <div class="text-center mb-6">
+            <h1 class="text-xl font-black tracking-tighter text-slate-800 leading-tight border-t border-slate-100 pt-4">
+                ASESMEN SUMATIF<br>
+                <span class="text-amber-600 uppercase">Akhir Semester Kelas 8</span>
+            </h1>
+            <div id="live-clock" class="text-xs font-mono font-black text-amber-700 mt-2 bg-amber-50 py-1.5 px-4 inline-block rounded-full border border-amber-100">
+                00:00:00
+            </div>
+            <div class="gold-line mt-5"></div>
+        </div>
+        
+        <div class="space-y-4">
+            <select id="select-mapel" class="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-sm focus:border-amber-500 outline-none font-bold text-slate-700 transition-all">
+                <option value="">-- Pilih Mata Pelajaran --</option>
+                <option value="MTK">Matematika</option>
+                <option value="PPKN">PPKn</option>
+                <option value="IPA">IPA</option>
+                <option value="ING">Bahasa Inggris</option>
+                <option value="INDO">Bahasa Indonesia</option>
+                <option value="IPS">IPS</option>
+                <option value="PAI">Pendidikan Agama</option>
+                <option value="SBK">Seni Budaya</option>
+                <option value="PJOK">PJOK</option>
+                <option value="SUNDA">Basa Sunda</option>
+                <option value="TIK">Informatika/TIK</option>
+            </select>
+
+            <input type="password" id="input-pass" placeholder="TOKEN" class="w-full bg-slate-50 border-2 border-slate-200 p-4 rounded-2xl text-center font-black tracking-[0.5em] outline-none focus:ring-2 focus:ring-amber-500 text-slate-800">
+            
+            <button onclick="launchExam()" class="w-full bg-[#0f172a] hover:bg-slate-800 text-white font-black py-5 rounded-2xl transition-all active:scale-95 shadow-xl uppercase tracking-widest">
+                Mulai Ujian
+            </button>
+
+            <div class="pt-4 mt-2 border-t border-slate-100 text-center">
+                <p class="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em]">
+                    &copy; SMP Angkasa HSN 2026
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="exam-panel" class="exam-hidden fixed inset-0 bg-white flex flex-col z-[500]">
+        <div class="bg-[#0f172a] p-3 flex justify-between items-center text-white shadow-xl border-b-4 border-amber-500">
+            <div class="flex items-center gap-2">
+                <div id="status-dot" class="w-3 h-3 bg-yellow-400 rounded-full animate-pulse mr-2"></div>
+                <button id="btn-activate" onclick="activateMonitor()" class="bg-amber-600 px-4 py-2 rounded-lg font-bold text-[10px] uppercase border border-amber-400">1. AKTIFKAN PENGAWAS</button>
+                <button id="btn-sync" onclick="syncToGoogle()" class="hidden bg-emerald-600 px-4 py-2 rounded-lg font-bold text-[10px] uppercase border border-emerald-400">2. KIRIM DATA PELANGGARAN</button>
+            </div>
+            <div class="bg-red-600 px-5 py-2 rounded-xl text-white font-black text-xs shadow-inner">
+                PELANGGARAN: <span id="cheat-count" class="text-xl">0</span>
+            </div>
+        </div>
+        <iframe id="iframe-exam" src="" class="w-full h-full"></iframe>
+    </div>
+
+    <script>
+        /* SELURUH LOGIKA DI BAWAH INI TETAP SAMA PERSIS SESUAI CODINGAN ASLI ANDA */
+        const JADWAL_UJIAN = {
+            "MTK":   { tgl: "2026-05-04", mulai: "07:30", selesai: "09:00", token: "SENIN99", link: "https://docs.google.com/forms/d/e/1FAIpQLSeHctNUHt_bPdSO9v_k9xqR2eN7WSxreNhKfNNlYukMJx2mZw/viewform", entryId: "entry.1333816070" },
+            "PPKN":  { tgl: "2026-05-04", mulai: "09:30", selesai: "11:00", token: "SENIN99", link: "https://docs.google.com/forms/d/e/LINK_FORM_PPKN/viewform", entryId: "entry.222222" },
+            "IPA":   { tgl: "2026-05-05", mulai: "07:30", selesai: "09:00", token: "SELASA9", link: "https://docs.google.com/forms/d/e/LINK_FORM_IPA/viewform", entryId: "entry.333333" },
+            "ING":   { tgl: "2026-05-05", mulai: "09:30", selesai: "11:00", token: "SELASA9", link: "https://docs.google.com/forms/d/e/LINK_FORM_ING/viewform", entryId: "entry.444444" },
+            "INDO":  { tgl: "2026-04-20", mulai: "07:30", selesai: "14:00", token: "RABU999", link: "https://docs.google.com/forms/d/e/1FAIpQLSf2BKvaP8USPLT5fOT_z6b2nNlsuu2rgq72nTwx0YSRO3r3gQ/viewform", entryId: "entry.1226470858" },
+            "IPS":   { tgl: "2026-05-06", mulai: "09:30", selesai: "11:00", token: "RABU999", link: "https://docs.google.com/forms/d/e/LINK_FORM_IPS/viewform", entryId: "entry.666666" },
+            "PAI":   { tgl: "2026-05-07", mulai: "07:30", selesai: "09:00", token: "KAMIS99", link: "https://docs.google.com/forms/d/e/LINK_FORM_PAI/viewform", entryId: "entry.777777" },
+            "SBK":   { tgl: "2026-05-07", mulai: "09:30", selesai: "11:00", token: "KAMIS99", link: "https://docs.google.com/forms/d/e/LINK_FORM_SBK/viewform", entryId: "entry.888888" },
+            "PJOK":  { tgl: "2026-05-07", mulai: "11:20", selesai: "12:30", token: "KAMIS99", link: "https://docs.google.com/forms/d/e/LINK_FORM_PJOK/viewform", entryId: "entry.999999" },
+            "SUNDA": { tgl: "2026-05-08", mulai: "07:30", selesai: "09:00", token: "JUMAT99", link: "https://docs.google.com/forms/d/e/LINK_FORM_SUNDA/viewform", entryId: "entry.121212" },
+            "TIK":   { tgl: "2026-05-08", mulai: "09:30", selesai: "11:00", token: "JUMAT99", link: "https://docs.google.com/forms/d/e/LINK_FORM_TIK/viewform", entryId: "entry.131313" }
+        };
+
+        let violations = 0;
+        let isExamActive = false;
+
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('live-clock').innerText = now.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' });
+        }, 1000);
+
+        function launchExam() {
+            const mapelID = document.getElementById('select-mapel').value;
+            const tokenInput = document.getElementById('input-pass').value;
+            const now = new Date();
+            if (!mapelID) { alert("Pilih mata pelajaran!"); return; }
+            const config = JADWAL_UJIAN[mapelID];
+            const startTime = new Date(`${config.tgl}T${config.mulai}:00`);
+            const endTime = new Date(`${config.tgl}T${config.selesai}:00`);
+            if (now < startTime) { alert(`Ujian Belum Dimulai!\nJadwal: ${config.tgl} Pukul ${config.mulai}`); return; }
+            if (now > endTime) { alert("Waktu ujian telah berakhir!"); return; }
+            if (tokenInput !== config.token) { alert("Token Salah!"); return; }
+            document.getElementById('login-card').classList.add('exam-hidden');
+            document.getElementById('exam-panel').classList.remove('exam-hidden');
+            document.getElementById('iframe-exam').src = `${config.link}?${config.entryId}=${violations}`;
+            document.documentElement.requestFullscreen().catch(() => {});
+        }
+
+        function activateMonitor() {
+            isExamActive = true;
+            document.getElementById('status-dot').className = "w-3 h-3 bg-red-600 rounded-full animate-pulse";
+            document.getElementById('btn-activate').classList.add('hidden');
+            document.getElementById('btn-sync').classList.remove('hidden');
+            setInterval(() => {
+                if (!isExamActive) return;
+                if (document.visibilityState === 'hidden' || (!document.hasFocus() && document.activeElement.tagName !== 'IFRAME')) {
+                    triggerViolation();
+                }
+            }, 500);
+        }
+
+        function triggerViolation() {
+            if (document.getElementById('warning-overlay').style.display === 'flex') return;
+            violations++;
+            document.getElementById('cheat-count').innerText = violations;
+            document.getElementById('warning-overlay').style.display = 'flex';
+            const mapelID = document.getElementById('select-mapel').value;
+            const config = JADWAL_UJIAN[mapelID];
+            document.getElementById('iframe-exam').src = `${config.link}?${config.entryId}=${violations}`;
+        }
+
+        function closeWarning() {
+            document.getElementById('warning-overlay').style.display = 'none';
+            window.focus(); 
+        }
+
+        function syncToGoogle() {
+            if(!confirm("Kirim data pelanggaran?")) return;
+            const mapelID = document.getElementById('select-mapel').value;
+            const config = JADWAL_UJIAN[mapelID];
+            let baseUrl = config.link.replace('/viewform', '/formResponse');
+            const hiddenForm = document.createElement('form');
+            hiddenForm.method = 'POST'; 
+            hiddenForm.action = baseUrl; 
+            hiddenForm.target = 'hidden_iframe'; 
+            hiddenForm.style.display = 'none';
+            const inputPel = document.createElement('input'); 
+            inputPel.name = config.entryId; 
+            inputPel.value = violations;
+            hiddenForm.appendChild(inputPel);
+            const hiddenIframe = document.createElement('iframe'); 
+            hiddenIframe.name = 'hidden_iframe'; 
+            hiddenIframe.style.display = 'none';
+            document.body.appendChild(hiddenIframe); 
+            document.body.appendChild(hiddenForm);
+            isExamActive = false; 
+            hiddenForm.submit();
+            alert(`DATA PELANGGARAN (${violations}) TERKIRIM!`);
+            document.getElementById('exam-panel').innerHTML = `<div class="flex flex-col items-center justify-center h-full bg-[#020617] text-white text-center p-10"><h1 class="text-4xl font-black mb-4 text-yellow-500 italic uppercase tracking-tighter">MISSION COMPLETE</h1><p class="font-bold text-slate-400">&copy; SMP Angkasa Husein 2026</p></div>`;
+        }
+
+        document.addEventListener('contextmenu', e => e.preventDefault());
+    </script>
+</body>
+</html>
